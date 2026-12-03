@@ -1,6 +1,6 @@
 # Advertising
 
-The SDK runs three ad integrations, all configured per station in the Atunwa dashboard. You don't
+The SDK runs four ad integrations, all configured per station in the Atunwa dashboard. You don't
 write ad code to get them; you only provide the app-level setup below. Every integration is
 best-effort: if an ad fails or times out, the stream still plays.
 
@@ -9,6 +9,7 @@ best-effort: if an ad fails or times out, the stream still plays.
 | IMA prerolls + VAST companions | the station's `imaUrl` (decoded as `PlayerConfig.adUrl`) | Over the video (or the radio station logo); companions in the station logo's place for radio, below the video for TV |
 | Google Ad Manager banners | the station's `gptUrl` | `SDKBannerAdView` (player screen, live card) |
 | AdsWizz SSI companions | live audio streams (compiled-in zone 2459) | `SDKCompanionBannerView` |
+| Google DAI ad breaks | the station's DAI asset key (`PlayerConfig.dai`) | The stream itself |
 
 ## Setup checklist
 
@@ -142,16 +143,43 @@ hides.
 The AdsWizz SDK is included in the package (see [Getting started](getting-started.md#13-about-the-adswizz-sdk)), and
 there's nothing to configure in the host app. The AdsWizz installation ID, player ID, ad server and zone are compiled into the SDK (see [Configuration](configuration.md)).
 
-## 4. How ad types are sequenced
+## 4. Google DAI (ad breaks in live streams)
+
+A station whose stream Atunwa repackages with scheduled ad breaks has a Google Ad Manager live
+stream event, identified by its DAI asset key. When a station's config has one (`PlayerConfig.dai`),
+the SDK plays it through Google Dynamic Ad Insertion, as the web player does: it opens a DAI session
+and plays Google's stitched stream, in which Google fills every break with ads (or slate).
+
+- **Config.** The CMS's `dai` object (`assetKey`, plus `outputUrl`, the repackaged stream), else
+  the player's `daiAssetKey` and `daiApiKey`. To build a config yourself, pass
+  `dai: DAIConfig(assetKey: "…")`.
+- **Fallback.** If Google doesn't answer within 10 s, or the stitched playlist doesn't load, the SDK
+  tries one fresh session. Then it plays without DAI: `DAIConfig.fallbackUrl` if set, else the
+  station's own stream URL.
+- **During a break** content keeps playing: `state` follows the player (the listener can still
+  pause), `isInAdBreak` is `true`, `adPlaybackState` is `.playing`, and `adCountdown` counts down
+  each ad. When the break ends, `adPlaybackState` goes to `.completed`.
+- **Labels.** The built-in views label the break as advertising: "Ad · 12s" while an ad plays and
+  "Ad break" between ads, on the video itself (`SDKVideoView`, so full screen too), in the player's
+  status line, the audio view, the live card and the mini player's AD badge. In your own views,
+  label content while `isInAdBreakPublisher` is `true`.
+- **Other ads.** The station's IMA preroll still plays before the stitched stream. AdsWizz never
+  decorates a DAI station.
+- **Not yet shown:** Google's ad UI (attribution, "Learn more") and DAI companion banners.
+
+There's nothing to set up in the app beyond passing the station's config.
+
+## 5. How ad types are sequenced
 
 - An IMA preroll always wins: banners don't load while it plays, and a new item's first banner waits
   until its preroll has resolved (completed, skipped or failed), up to 12 s.
 - During an IMA ad, the companion slot shows the IMA companion if there is one; otherwise the radio
   layout keeps its artwork.
 - An AdsWizz companion shows in the companion slot during server-side ad breaks, independent of IMA.
+- A DAI ad break doesn't pause content or change the banner; it only changes `adPlaybackState`.
 - In the built-in player, nothing loads into an area hidden by full-screen video.
 
-## 5. Consent & measurement
+## 6. Consent & measurement
 
 The SDK doesn't collect or forward consent itself (Android forwards IAB TCF strings explicitly). Use
 a consent management platform, such as Google's User Messaging Platform (already in your dependency

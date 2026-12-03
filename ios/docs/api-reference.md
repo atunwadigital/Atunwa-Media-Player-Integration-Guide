@@ -98,6 +98,7 @@ Everything public in `import MediaSDK`. `MediaSDK` and every view are `@MainActo
 | `videoPipOnBack` | `Bool` (`var`, default `true`) | Closing the player during a playing video minimizes it into PiP |
 | `shareTextProvider` | `((MediaItem) -> String?)?` (`var`, default `nil`) | Text the player's share button sends. `nil`, or a `nil` result, shares the title, show name and stream URL |
 | `imaConfig` | `IMAConfig` (`var`) | Set before the first ad-enabled load |
+| `isInAdBreak` | `Bool` (read-only) | A Google DAI ad break is on air; also `isInAdBreakPublisher`. See [Advertising → Google DAI](ad-integration.md#4-google-dai-ad-breaks-in-live-streams) |
 | `apsBidProvider` | `APSBidProvider` (`var`) | Header-bidding seam for banners. Default `NoOpAPSBidProvider()` |
 | `gptManager` | `SDKGptManager` | `isAdsEnabled`, `isUsingTestAppId` |
 
@@ -109,7 +110,7 @@ Everything public in `import MediaSDK`. `MediaSDK` and every view are `@MainActo
 |---|---|
 | `SDKState` (enum, `String`) | `idle`, `initializing`, `loading`, `ready`, `playing`, `paused`, `buffering`, `error`, `adPlaying` |
 | `SDKError` (enum) | `notInitialized`, `networkFailure` |
-| `MediaItem` (struct) | `id`, `streamUrl: URL`, `streamChannels: StreamChannels?`, `mediaType: MediaType` (default `.audio`), `streamType: StreamType`, `metadata: MediaMetadata?`, `imaUrl: String?`, `gptUrl: String?` |
+| `MediaItem` (struct) | `id`, `streamUrl: URL`, `streamChannels: StreamChannels?`, `mediaType: MediaType` (default `.audio`), `streamType: StreamType`, `metadata: MediaMetadata?`, `imaUrl: String?`, `gptUrl: String?`, `dai: DAIConfig?` |
 | `MediaMetadata` (struct) | `title`, `artistOrShow`, `artworkUrl: URL?` |
 | `StreamType` (enum) | `vod`, `live` |
 | `MediaType` (enum) | `audio`, `video` |
@@ -119,7 +120,8 @@ Everything public in `import MediaSDK`. `MediaSDK` and every view are `@MainActo
 
 | Type | Members |
 |---|---|
-| `PlayerConfig` | `assetKey` (JSON `apiKey`), `streamURL` (`url`), `playerName` (`name`), `websiteName` (`website`), `logo`, `domain` (from `authorisedDomain.url`), `publisher: Publisher?`, `loadingAnimation`, `adUrl` (`imaUrl`), `gptUrl`, `streamChannels` |
+| `PlayerConfig` | `assetKey` (JSON `apiKey`), `streamURL` (`url`), `playerName` (`name`), `websiteName` (`website`), `logo`, `domain` (from `authorisedDomain.url`), `publisher: Publisher?`, `loadingAnimation`, `adUrl` (`imaUrl`), `gptUrl`, `streamChannels`, `dai: DAIConfig?` (JSON `dai`, else `daiAssetKey` + `daiApiKey`) |
+| `DAIConfig` | `assetKey`, `apiKey: String?`, `fallbackUrl: String?` (JSON `outputUrl`). See [Advertising → Google DAI](ad-integration.md#4-google-dai-ad-breaks-in-live-streams) |
 | `Publisher` | `name`, `id`, `tier: PricingTier?`, `logo`, `newsSources` |
 | `PublisherConfig` | `publisher: PublisherInfo`, `players: [PlayerConfig]` |
 | `PublisherInfo` | `name`, `id`, `logo`, `tier`, `newsSources` |

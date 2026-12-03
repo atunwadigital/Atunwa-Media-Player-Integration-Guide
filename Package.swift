@@ -19,20 +19,20 @@ let package = Package(
         // The prebuilt SDK (a static XCFramework).
         .binaryTarget(
             name: "MediaSDK",
-            url: "https://github.com/atunwadigital/Atunwa-Media-Player-Integration-Guide/releases/download/1.0.9/MediaSDK.xcframework.zip",
-            checksum: "1dc620e2f7314187d4d6e69658623c5f8d8deccf39738c4ce6a592ea59d466b5"
+            url: "https://github.com/atunwadigital/Atunwa-Media-Player-Integration-Guide/releases/download/1.0.10/MediaSDK.xcframework.zip",
+            checksum: "4c09d4e4adaf808b987edabfe0feb48667c602990e3c2900a47f4a3788e4768b"
         ),
         // The AdsWizz SDK 8.0.1, unmodified. Proprietary software of AdsWizz Inc.,
         // redistributed by Atunwa Digital for use with this SDK; see ios/third-party/ADSWIZZ-NOTICE.md.
         .binaryTarget(
             name: "AdswizzSDK",
-            url: "https://github.com/atunwadigital/Atunwa-Media-Player-Integration-Guide/releases/download/1.0.9/AdswizzSDK.xcframework.zip",
-            checksum: "6a66c8402b85ed2358330cf2dbc1aeef782ba6e16a5dadc9ad5232b417d1f63e"
+            url: "https://github.com/atunwadigital/Atunwa-Media-Player-Integration-Guide/releases/download/1.0.10/AdswizzSDK.xcframework.zip",
+            checksum: "c9131038919dfef37129cbac34ff6f20181250750311f62ececdda1fa140f98c"
         ),
         .binaryTarget(
             name: "AdswizzSDKCore",
-            url: "https://github.com/atunwadigital/Atunwa-Media-Player-Integration-Guide/releases/download/1.0.9/AdswizzSDKCore.xcframework.zip",
-            checksum: "51644d251b35e4de314099bc655ae11f0390a04e66ef50c2d61aa4d24d2f5316"
+            url: "https://github.com/atunwadigital/Atunwa-Media-Player-Integration-Guide/releases/download/1.0.10/AdswizzSDKCore.xcframework.zip",
+            checksum: "74da34db9ee3780f9b33a94e05fc2a0d6abd9072653ba1870929b87ddde50f29"
         ),
         // A binary target can't declare dependencies of its own, so this empty target brings in
         // the frameworks the SDK links against.
