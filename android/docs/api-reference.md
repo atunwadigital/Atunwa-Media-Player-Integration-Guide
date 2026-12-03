@@ -87,6 +87,7 @@ functions are main-thread safe.
 | `mediaController` | `MediaController?` | Advanced use only, such as seeking |
 | `imaConfig` | `IMAConfig` (`var`) | Set it before the first ad-enabled load |
 | `videoPipOnBack` | `Boolean` (`var`, default `true`) | Whether Back on a playing video station minimizes `SDKPlayerActivity` into Picture-in-Picture instead of closing it |
+| `shareTextProvider` | `((MediaItem) -> String?)?` (`var`, default `null`) | Text the player's share button sends. `null`, or a `null` result, shares the title, show name and stream URL |
 | `videoFullscreenByDefault` | `Boolean` (`var`, default `true`) | Whether `SDKPlayerActivity` opens video stations full screen in landscape. Set it before launching the player |
 | `imaAdProvider` | `ImaAdProvider?` | Companion slot registration |
 | `gptManager` | `SDKGptManager?` | `isAdsEnabled` |
