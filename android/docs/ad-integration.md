@@ -11,13 +11,15 @@ shows no ads, and nothing changes in your code.
 | **VAST companion** | Bundled in the IMA response | *(same tag)* | Live card (full card) and player (300×250 audio, 320×50 video) | Mostly audio prerolls |
 | **Display banner** | Google Ad Manager + Amazon APS | `PlayerConfig.gptUrl` → `MediaItem.gptUrl` | `SDKBannerAdView` slots in the live card and the radio layout | Audio stations in the built-in views |
 | **SSI companion** | AdsWizz server-side insertion | *(automatic for live streams)* | `SDKCompanionBannerView` (300×250) in the player's radio layout | Live streams that go through AdsWizz |
+| **Ad breaks** (mid-rolls) | Google DAI, stitched into the stream | `PlayerConfig.dai` → `MediaItem.dai` | The stream itself | Stations repackaged with ad breaks |
 
 - [Setup checklist](#setup-checklist)
 - [1. IMA prerolls & VAST companions](#1-ima-prerolls--vast-companions)
 - [2. Display banners (Ad Manager + Amazon APS)](#2-display-banners-ad-manager--amazon-aps)
 - [3. AdsWizz server-side insertion companions](#3-adswizz-server-side-insertion-companions)
-- [4. How ad types are sequenced](#4-how-ad-types-are-sequenced)
-- [5. Consent & measurement](#5-consent--measurement)
+- [4. Google DAI (ad breaks in live streams)](#4-google-dai-ad-breaks-in-live-streams)
+- [5. How ad types are sequenced](#5-how-ad-types-are-sequenced)
+- [6. Consent & measurement](#6-consent--measurement)
 - [Ad views reference](#ad-views-reference)
 - [Observing ad state](#observing-ad-state)
 
@@ -31,6 +33,7 @@ shows no ads, and nothing changes in your code.
 | Ad Manager banners | Set the station's GPT ad unit in the dashboard. No app ID is needed. |
 | Amazon APS bidding | Nothing in your app. `AMAZON_APP_ID` is compiled into the SDK when it's published ([Configuration](configuration.md#sdk-keys-set-when-the-sdk-is-published)). |
 | AdsWizz SSI companions | Nothing. The AdsWizz SDK comes with the SDK, and the installation and zone IDs are already configured. |
+| Google DAI ad breaks | Nothing. Set the station's DAI asset key in the dashboard. |
 | Consent | Use an IAB TCF v2 CMP that writes `IABTCF_TCString` to the default SharedPreferences. |
 
 ---
@@ -239,7 +242,33 @@ MediaSDK.hasCompanionAd
 
 ---
 
-## 4. How ad types are sequenced
+## 4. Google DAI (ad breaks in live streams)
+
+A station whose stream Atunwa repackages with scheduled ad breaks has a Google Ad Manager live
+stream event, identified by its DAI asset key. When a station's config has one (`PlayerConfig.dai`),
+the SDK plays it through Google Dynamic Ad Insertion, as the web player does: Media3's IMA extension
+opens a DAI session and plays Google's stitched stream, in which Google fills every break with ads
+(or slate).
+
+- **Config.** The CMS's `dai` object (`assetKey`, plus `outputUrl`, the repackaged stream), else
+  the player's `daiAssetKey` and `daiApiKey`. To build a config yourself, pass
+  `daiAssetKey = "…"`.
+- **Fallback.** If the session or the stitched stream fails, the SDK tries one fresh session. Then
+  it plays without DAI: `DAIConfig.fallbackUrl` if set, else the station's own stream URL.
+- **During a break** content keeps playing: `state` follows the player (the listener can still
+  pause), `isInAdBreak` is `true`, `adPlaybackState` is `Playing`, and `adCountdown` counts down
+  each ad. When the break ends, `adPlaybackState` goes to `Completed`.
+- **Labels.** The built-in views label the break as advertising: "Ad · 12s" while an ad plays and
+  "Ad break" between ads, on the video itself (`SDKVideoView`, so full screen too), in the player's
+  badge, the live card and the mini player. In your own views, label content while `isInAdBreak`
+  is `true`.
+- **Other ads.** A DAI station has no IMA preroll on Android (Media3 doesn't combine client-side
+  ads with a DAI stream); its ads come in the breaks. AdsWizz never decorates a DAI station.
+- **Not yet shown:** DAI companion banners.
+
+There's nothing to set up in the app beyond passing the station's config.
+
+## 5. How ad types are sequenced
 
 A banner request comes back much faster than an IMA ad request. Loading both at once would show
 the banner and then pull it away when the preroll starts. Each surface uses an `AdSequencer` (or
@@ -275,7 +304,7 @@ combine(MediaSDK.currentMediaItemFlow, MediaSDK.adPlaybackState, MediaSDK.state,
 
 ---
 
-## 5. Consent & measurement
+## 6. Consent & measurement
 
 - **IAB TCF v2.** `CoreMediaService` reads `IABTCF_TCString` from the default SharedPreferences
   (`<package>_preferences`) for every stream request. If the string is present, it appends

@@ -86,6 +86,7 @@ functions are main-thread safe.
 | `currentMediaItem` | `MediaItem?` | |
 | `mediaController` | `MediaController?` | Advanced use only, such as seeking |
 | `imaConfig` | `IMAConfig` (`var`) | Set it before the first ad-enabled load |
+| `isInAdBreak` | `StateFlow<Boolean>` | A Google DAI ad break is on air. See [Advertising → Google DAI](ad-integration.md#4-google-dai-ad-breaks-in-live-streams) |
 | `videoPipOnBack` | `Boolean` (`var`, default `true`) | Whether Back on a playing video station minimizes `SDKPlayerActivity` into Picture-in-Picture instead of closing it |
 | `shareTextProvider` | `((MediaItem) -> String?)?` (`var`, default `null`) | Text the player's share button sends. `null`, or a `null` result, shares the title, show name and stream URL |
 | `videoFullscreenByDefault` | `Boolean` (`var`, default `true`) | Whether `SDKPlayerActivity` opens video stations full screen in landscape. Set it before launching the player |
@@ -110,6 +111,7 @@ data class MediaItem(
     val streamChannels: StreamChannels? = null,   // null → audio-only
     val streamType: StreamType,
     val metadata: MediaMetadata? = null,
+    val dai: DAIConfig? = null,           // Google DAI: play the stitched stream instead
 )
 data class MediaMetadata(val title: String, val artistOrShow: String, val artworkUrl: String? = null)
 data class StreamChannels(val isAudio: Boolean, val isVideo: Boolean)
@@ -133,7 +135,16 @@ data class PlayerConfig(
     val gptUrl: String = "",
     val streamChannels: StreamChannels? = null,
     val colors: PlayerColors? = null,
-) { val domain: String }           // authorisedDomain?.url ?: ""
+    val daiPlayback: DAIConfig? = null,  // JSON "dai"
+    val daiAssetKey: String? = null,
+    val daiApiKey: String? = null,
+) {
+    val domain: String             // authorisedDomain?.url ?: ""
+    val dai: DAIConfig?            // daiPlayback, else daiAssetKey + daiApiKey
+}
+
+// See Advertising → Google DAI
+data class DAIConfig(val assetKey: String, val apiKey: String? = null, val fallbackUrl: String? = null)  // fallbackUrl: JSON "outputUrl"
 
 data class PlayerColors(val primary: String?, val secondary: String?, val highlight: String?, val text: String?)
 data class AuthorisedDomain(val id: String?, val url: String?, val publisherId: String?)

@@ -29,7 +29,7 @@
 | `Google Mobile Ads isn't configured (no AD_MANAGER_APP or APPLICATION_ID meta-data). Banners will be disabled.` | Your manifest removes the SDK's `com.google.android.gms.ads.AD_MANAGER_APP` meta-data (for example with `tools:node="remove"`). Drop that override. |
 | `Ads are not enabled or SDK not initialized. Cannot load banner.` | `setup()` hasn't run, or Mobile Ads is still initializing. |
 | Banner never appears on a video station | By design. The built-in views show banners only for audio stations. |
-| Banner appears a while after playback starts | By design. The banner waits for the preroll to resolve, for up to 12s. See [sequencing](ad-integration.md#4-how-ad-types-are-sequenced). |
+| Banner appears a while after playback starts | By design. The banner waits for the preroll to resolve, for up to 12s. See [sequencing](ad-integration.md#5-how-ad-types-are-sequenced). |
 | Banner briefly disappears every 30–60s | That's the 10s no-ad gap between refreshes. |
 | No preroll | The station has no `adUrl`, or the ad was a no-fill. Filter on `AtunwaAdsDebug` for `IMA Ad Error [...]`. |
 | `Companion ad reported but did not render within timeout; falling back` | IMA said it had a companion, but nothing rendered within 3s. Usually the creative size doesn't match the 300×250 or 320×50 slot. |
