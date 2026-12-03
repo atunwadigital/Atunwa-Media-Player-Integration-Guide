@@ -96,6 +96,7 @@ Everything public in `import MediaSDK`. `MediaSDK` and every view are `@MainActo
 | `selectedQuality` | `StreamQualityOption` (read-only) | Also `selectedQualityPublisher` |
 | `videoFullscreenByDefault` | `Bool` (`var`, default `true`) | `SDKPlayerViewController` opens video full screen in landscape |
 | `videoPipOnBack` | `Bool` (`var`, default `true`) | Closing the player during a playing video minimizes it into PiP |
+| `shareTextProvider` | `((MediaItem) -> String?)?` (`var`, default `nil`) | Text the player's share button sends. `nil`, or a `nil` result, shares the title, show name and stream URL |
 | `imaConfig` | `IMAConfig` (`var`) | Set before the first ad-enabled load |
 | `apsBidProvider` | `APSBidProvider` (`var`) | Header-bidding seam for banners. Default `NoOpAPSBidProvider()` |
 | `gptManager` | `SDKGptManager` | `isAdsEnabled`, `isUsingTestAppId` |

@@ -55,6 +55,7 @@ Set these on `MediaSDK.shared` before the player opens or the first stream loads
 |---|---|---|
 | `videoFullscreenByDefault` | `true` | `SDKPlayerViewController` opens video stations full screen in landscape |
 | `videoPipOnBack` | `true` | Closing the player while a video plays minimizes it into Picture-in-Picture |
+| `shareTextProvider` | `nil` | Text the player's share button sends; `nil` shares the title, show name and stream URL |
 | `imaConfig` | `IMAConfig()` | IMA timeouts, language, UI elements, friendly obstructions |
 | `apsBidProvider` | `NoOpAPSBidProvider()` | Header-bidding targeting added to every Ad Manager banner request |
 

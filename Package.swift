@@ -19,20 +19,20 @@ let package = Package(
         // The prebuilt SDK (a static XCFramework).
         .binaryTarget(
             name: "MediaSDK",
-            url: "https://github.com/atunwadigital/Atunwa-Media-Player-Integration-Guide/releases/download/1.0.6/MediaSDK.xcframework.zip",
-            checksum: "f331070097b6f4bcf54b95cb13efda180a902a84359dcf10bf6f35f684dabaac"
+            url: "https://github.com/atunwadigital/Atunwa-Media-Player-Integration-Guide/releases/download/1.0.7/MediaSDK.xcframework.zip",
+            checksum: "cf530a4d6760e75d10e51f1519a510b294f8b2f810e29482cd0f4d425fd50198"
         ),
         // The AdsWizz SDK 8.0.1, unmodified. Proprietary software of AdsWizz Inc.,
         // redistributed by Atunwa Digital for use with this SDK; see ios/third-party/ADSWIZZ-NOTICE.md.
         .binaryTarget(
             name: "AdswizzSDK",
-            url: "https://github.com/atunwadigital/Atunwa-Media-Player-Integration-Guide/releases/download/1.0.6/AdswizzSDK.xcframework.zip",
-            checksum: "4d111407ade7cd65c6790d19cabaaa42434ca9219a18451a9ffc4066c7b1b0ea"
+            url: "https://github.com/atunwadigital/Atunwa-Media-Player-Integration-Guide/releases/download/1.0.7/AdswizzSDK.xcframework.zip",
+            checksum: "72b330699e06dcef8a43cf7f180388e842e5b78878331c5ce870da9f1c908d30"
         ),
         .binaryTarget(
             name: "AdswizzSDKCore",
-            url: "https://github.com/atunwadigital/Atunwa-Media-Player-Integration-Guide/releases/download/1.0.6/AdswizzSDKCore.xcframework.zip",
-            checksum: "3deed1d0ad07ba9565d194ee769fac3927d78f501c04c8774fafdab371af55c9"
+            url: "https://github.com/atunwadigital/Atunwa-Media-Player-Integration-Guide/releases/download/1.0.7/AdswizzSDKCore.xcframework.zip",
+            checksum: "3d270695de53c983804bcd04e8f283cca14a9bdf0500b67c4ea6d0647e8757e0"
         ),
         // A binary target can't declare dependencies of its own, so this empty target brings in
         // the frameworks the SDK links against.
