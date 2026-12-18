@@ -99,6 +99,8 @@ Everything public in `import MediaSDK`. `MediaSDK` and every view are `@MainActo
 | `shareTextProvider` | `((MediaItem) -> String?)?` (`var`, default `nil`) | Text the player's share button sends. `nil`, or a `nil` result, shares the title, show name and stream URL |
 | `imaConfig` | `IMAConfig` (`var`) | Set before the first ad-enabled load |
 | `isInAdBreak` | `Bool` (read-only) | A Google DAI ad break is on air; also `isInAdBreakPublisher`. See [Advertising → Google DAI](ad-integration.md#4-google-dai-ad-breaks-in-live-streams) |
+| `adBreakLabel` | `String?` (read-only) | The DAI break's label: "Ad 1 of 2 · 0:12", "Ad break" during slate; also `adBreakLabelPublisher` |
+| `daiCompanion` | `DaiCompanion?` (read-only) | The DAI ad's companion banner; also `daiCompanionPublisher`. The ad itself: `currentAdPublisher` (`AdInfo?`) |
 | `apsBidProvider` | `APSBidProvider` (`var`) | Header-bidding seam for banners. Default `NoOpAPSBidProvider()` |
 | `gptManager` | `SDKGptManager` | `isAdsEnabled`, `isUsingTestAppId` |
 
@@ -110,7 +112,7 @@ Everything public in `import MediaSDK`. `MediaSDK` and every view are `@MainActo
 |---|---|
 | `SDKState` (enum, `String`) | `idle`, `initializing`, `loading`, `ready`, `playing`, `paused`, `buffering`, `error`, `adPlaying` |
 | `SDKError` (enum) | `notInitialized`, `networkFailure` |
-| `MediaItem` (struct) | `id`, `streamUrl: URL`, `streamChannels: StreamChannels?`, `mediaType: MediaType` (default `.audio`), `streamType: StreamType`, `metadata: MediaMetadata?`, `imaUrl: String?`, `gptUrl: String?`, `dai: DAIConfig?` |
+| `MediaItem` (struct) | `id`, `streamUrl: URL`, `streamChannels: StreamChannels?`, `mediaType: MediaType` (default `.audio`), `streamType: StreamType`, `metadata: MediaMetadata?`, `imaUrl: String?`, `gptUrl: String?`, `dai: DAIConfig?`, `adsWizzEnabled: Bool` (default `true`) |
 | `MediaMetadata` (struct) | `title`, `artistOrShow`, `artworkUrl: URL?` |
 | `StreamType` (enum) | `vod`, `live` |
 | `MediaType` (enum) | `audio`, `video` |
@@ -120,8 +122,11 @@ Everything public in `import MediaSDK`. `MediaSDK` and every view are `@MainActo
 
 | Type | Members |
 |---|---|
-| `PlayerConfig` | `assetKey` (JSON `apiKey`), `streamURL` (`url`), `playerName` (`name`), `websiteName` (`website`), `logo`, `domain` (from `authorisedDomain.url`), `publisher: Publisher?`, `loadingAnimation`, `adUrl` (`imaUrl`), `gptUrl`, `streamChannels`, `dai: DAIConfig?` (JSON `dai`, else `daiAssetKey` + `daiApiKey`) |
-| `DAIConfig` | `assetKey`, `apiKey: String?`, `fallbackUrl: String?` (JSON `outputUrl`). See [Advertising → Google DAI](ad-integration.md#4-google-dai-ad-breaks-in-live-streams) |
+| `PlayerConfig` | `assetKey` (JSON `apiKey`), `streamURL` (`url`), `playerName` (`name`), `websiteName` (`website`), `logo`, `domain` (from `authorisedDomain.url`), `publisher: Publisher?`, `loadingAnimation`, `adUrl` (`imaUrl`), `gptUrl`, `streamChannels`, `dai: DAIConfig?` (JSON `dai`, else `daiAssetKey` + `daiApiKey`), `ads: AdSwitches` (JSON `ads`; everything on when absent) |
+| `AdSwitches` | `ima`, `gpt`, `adswizz`, `dai` (`Bool`; a switch not sent is `true`). See [Advertising → Ad switches](ad-integration.md#ad-switches) |
+| `DAIConfig` | `assetKey`, `apiKey: String?`, `fallbackUrl: String?` (JSON `outputUrl`), `adTagParameters: [String: String]` (sent with the stream request; not in the JSON). See [Advertising → Google DAI](ad-integration.md#4-google-dai-ad-breaks-in-live-streams) |
+| `AdInfo` | `position: Int?`, `total: Int?`, `advertiser: String?`, `title: String?`: the DAI ad on air |
+| `DaiCompanion` | `content` (HTML or a URL), `width`, `height`: a DAI ad's companion banner |
 | `Publisher` | `name`, `id`, `tier: PricingTier?`, `logo`, `newsSources` |
 | `PublisherConfig` | `publisher: PublisherInfo`, `players: [PlayerConfig]` |
 | `PublisherInfo` | `name`, `id`, `logo`, `tier`, `newsSources` |

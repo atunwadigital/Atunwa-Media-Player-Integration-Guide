@@ -17,6 +17,22 @@ best-effort: if an ad fails or times out, the stream still plays.
 - [ ] Optionally tune IMA (`MediaSDK.shared.imaConfig`) before the first ad-enabled load.
 - [ ] Optionally plug in header bidding (`MediaSDK.shared.apsBidProvider`).
 - [ ] If you build your own player screen, attach the IMA ad surface (see below).
+- [ ] Nothing to turn an ad type off: switch it off in the station's **Ads** section in the dashboard.
+
+### Ad switches
+
+Each station has a switch per ad type in the dashboard (IMA pre-roll, display banners, AdsWizz,
+Google DAI), sent as `ads` in its config. The SDK follows them: a type that's off never runs. Its
+tag isn't requested, its banner slot stays empty, AdsWizz doesn't decorate the stream, and no DAI
+session opens. A switch the config doesn't carry counts as on, so a config from an older CMS
+behaves as before. Read them as `PlayerConfig.ads`; for a `MediaItem` you build yourself, leave
+out what's off (and pass `adsWizzEnabled: false` to keep AdsWizz away).
+
+### Key-values
+
+IMA and DAI ad requests carry the station's key-values in `cust_params`, the same keys as the
+banners and the web player: `lrp_domain`, `lrp_publisher_name` and `lrp_play_name`. They're
+merged into any `cust_params` the station's IMA tag already has; nothing else in the tag changes.
 
 ## 1. IMA prerolls & VAST companions
 
@@ -150,7 +166,8 @@ stream event, identified by its DAI asset key. When a station's config has one (
 the SDK plays it through Google Dynamic Ad Insertion, as the web player does: it opens a DAI session
 and plays Google's stitched stream, in which Google fills every break with ads (or slate).
 
-- **Config.** The CMS's `dai` object (`assetKey`, plus `outputUrl`, the repackaged stream), else
+- **Config.** The CMS's `dai` object (`assetKey`, plus `outputUrl`, the repackaged stream; sent
+  only while the stream is repackaged with ad breaks), else
   the player's `daiAssetKey` and `daiApiKey`. To build a config yourself, pass
   `dai: DAIConfig(assetKey: "…")`.
 - **Fallback.** If Google doesn't answer within 10 s, or the stitched playlist doesn't load, the SDK
@@ -159,13 +176,24 @@ and plays Google's stitched stream, in which Google fills every break with ads (
 - **During a break** content keeps playing: `state` follows the player (the listener can still
   pause), `isInAdBreak` is `true`, `adPlaybackState` is `.playing`, and `adCountdown` counts down
   each ad. When the break ends, `adPlaybackState` goes to `.completed`.
-- **Labels.** The built-in views label the break as advertising: "Ad · 12s" while an ad plays and
-  "Ad break" between ads, on the video itself (`SDKVideoView`, so full screen too), in the player's
-  status line, the audio view, the live card and the mini player's AD badge. In your own views,
-  label content while `isInAdBreakPublisher` is `true`.
+  A break Google fills entirely with slate (no ads to serve) is a break too: Google reports it as
+  an ad period rather than an ad break, and the SDK treats either as the break being on air.
+- **Labels.** The built-in views label the break as advertising, as the web player's ad bar:
+  "Ad 1 of 2 · 0:12" while an ad plays ("Ad · 0:12" for a lone ad) and "Ad break" while Google
+  fills the rest of the break with slate. They show on the video itself (`SDKVideoView`, so full
+  screen too), in the player's status line, the audio view, the live card and the mini player's AD
+  badge. In your own views, use `adBreakLabelPublisher`, or label content while
+  `isInAdBreakPublisher` is `true`; `currentAdPublisher` has the ad on air (its place in the break,
+  advertiser and title, when Google gives them), `nil` during slate.
+- **Companion banners.** A DAI ad's companion shows in the station's companion slot
+  (`SDKCompanionBannerView`): the largest that fits 300x250, else the smallest, scaled down. It
+  stays up until the next ad brings its own or the break ends; a tap opens in Safari.
+  `daiCompanionPublisher` has it for your own views.
+- **Key-values.** The stream request carries the station's `cust_params` (see
+  [Key-values](#key-values)); `DAIConfig.adTagParameters` holds them.
 - **Other ads.** The station's IMA preroll still plays before the stitched stream. AdsWizz never
   decorates a DAI station.
-- **Not yet shown:** Google's ad UI (attribution, "Learn more") and DAI companion banners.
+- **Not yet shown:** Google's ad UI (attribution, "Learn more").
 
 There's nothing to set up in the app beyond passing the station's config.
 
@@ -231,4 +259,7 @@ MediaSDK.shared.adPlaybackStatePublisher
 
 MediaSDK.shared.adCountdownPublisher       // seconds left in the current ad
 MediaSDK.shared.hasCompanionAdPublisher    // a companion is showing
+MediaSDK.shared.adBreakLabelPublisher      // "Ad 1 of 2 · 0:12" / "Ad break" during a DAI break, else nil
+MediaSDK.shared.currentAdPublisher         // the DAI ad on air (AdInfo), nil during slate
+MediaSDK.shared.daiCompanionPublisher      // the DAI ad's companion banner (DaiCompanion)
 ```
