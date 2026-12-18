@@ -33,8 +33,24 @@ shows no ads, and nothing changes in your code.
 | Ad Manager banners | Set the station's GPT ad unit in the dashboard. No app ID is needed. |
 | Amazon APS bidding | Nothing in your app. `AMAZON_APP_ID` is compiled into the SDK when it's published ([Configuration](configuration.md#sdk-keys-set-when-the-sdk-is-published)). |
 | AdsWizz SSI companions | Nothing. The AdsWizz SDK comes with the SDK, and the installation and zone IDs are already configured. |
-| Google DAI ad breaks | Nothing. Set the station's DAI asset key in the dashboard. |
+| Google DAI ad breaks | Nothing. Set the station's DAI asset key in the dashboard. The CMS sends it (as `dai`) only while the stream is repackaged with ad breaks. |
 | Consent | Use an IAB TCF v2 CMP that writes `IABTCF_TCString` to the default SharedPreferences. |
+| Turning an ad type off | Nothing in your app. Switch it off in the station's **Ads** section in the dashboard. |
+
+### Ad switches
+
+Each station has a switch per ad type in the dashboard (IMA pre-roll, display banners, AdsWizz,
+Google DAI), sent as `ads` in its config. The SDK follows them: a type that's off never runs. Its
+tag isn't requested, its banner slot stays empty, AdsWizz doesn't decorate the stream, and no DAI
+session opens. A switch the config doesn't carry counts as on, so a config from an older CMS
+behaves as before. Read them as `PlayerConfig.adSwitches`; for a `MediaItem` you build yourself,
+leave out what's off (and set `adsWizzEnabled = false` to keep AdsWizz away).
+
+### Key-values
+
+IMA and DAI ad requests carry the station's key-values in `cust_params`, the same keys as the
+banners and the web player: `lrp_domain`, `lrp_publisher_name` and `lrp_play_name`. They're
+merged into any `cust_params` the station's IMA tag already has; nothing else in the tag changes.
 
 ---
 
@@ -258,14 +274,24 @@ opens a DAI session and plays Google's stitched stream, in which Google fills ev
 - **During a break** content keeps playing: `state` follows the player (the listener can still
   pause), `isInAdBreak` is `true`, `adPlaybackState` is `Playing`, and `adCountdown` counts down
   each ad. When the break ends, `adPlaybackState` goes to `Completed`.
-- **Labels.** The built-in views label the break as advertising: "Ad · 12s" while an ad plays and
-  "Ad break" between ads, on the video itself (`SDKVideoView`, so full screen too), in the player's
-  badge, the live card and the mini player. In your own views, label content while `isInAdBreak`
-  is `true`.
-- **Other ads.** A DAI station has no IMA preroll on Android (Media3 doesn't combine client-side
-  ads with a DAI stream); its ads come in the breaks. AdsWizz never decorates a DAI station.
-- **Not yet shown:** DAI companion banners.
-
+  A break Google fills entirely with slate (no ads to serve) is a break too: Google reports it as
+  an ad period rather than an ad break, and the SDK treats either as the break being on air.
+- **Labels.** The built-in views label the break as advertising, as the web player's ad bar:
+  "Ad 1 of 2 · 0:12" while an ad plays ("Ad · 0:12" for a lone ad) and "Ad break" while Google
+  fills the rest of the break with slate. They show on the video itself (`SDKVideoView`, so full
+  screen too), in the player's badge, the live card and the mini player. In your own views, label
+  content while `isInAdBreak` is `true`; `currentAd` has the ad on air (its place in the break,
+  advertiser and title, when Google gives them), `null` during slate.
+- **Companion banners.** A DAI ad's companion shows in the station's companion slot
+  (`SDKCompanionBannerView`): the largest that fits 300x250, else the smallest, scaled down. It
+  stays up until the next ad brings its own or the break ends; a tap opens in the browser.
+  `daiCompanion` has it for your own views.
+- **Key-values.** The stream request carries the station's `cust_params` (see
+  [Key-values](#key-values)); `DAIConfig.adTagParameters` holds them.
+- **Other ads.** A DAI station's IMA preroll plays first, on its stream without DAI (Media3 doesn't
+  add client-side ads to a DAI stream); once the preroll's ads end, or the request finds none, the
+  SDK switches to the DAI stream. An ad that's playing is never cut off; a request that never
+  answers gives way after 15 s. AdsWizz never decorates a DAI station.
 There's nothing to set up in the app beyond passing the station's config.
 
 ## 5. How ad types are sequenced

@@ -87,6 +87,8 @@ functions are main-thread safe.
 | `mediaController` | `MediaController?` | Advanced use only, such as seeking |
 | `imaConfig` | `IMAConfig` (`var`) | Set it before the first ad-enabled load |
 | `isInAdBreak` | `StateFlow<Boolean>` | A Google DAI ad break is on air. See [Advertising → Google DAI](ad-integration.md#4-google-dai-ad-breaks-in-live-streams) |
+| `currentAd` | `StateFlow<AdInfo?>` | The DAI ad on air: `position`, `total`, `advertiser`, `title` (each when Google gives it). `null` between ads, including slate |
+| `daiCompanion` | `StateFlow<DaiCompanion?>` | The DAI ad's companion banner (`content`: HTML or a URL, `width`, `height`), shown in `SDKCompanionBannerView` |
 | `videoPipOnBack` | `Boolean` (`var`, default `true`) | Whether Back on a playing video station minimizes `SDKPlayerActivity` into Picture-in-Picture instead of closing it |
 | `shareTextProvider` | `((MediaItem) -> String?)?` (`var`, default `null`) | Text the player's share button sends. `null`, or a `null` result, shares the title, show name and stream URL |
 | `videoFullscreenByDefault` | `Boolean` (`var`, default `true`) | Whether `SDKPlayerActivity` opens video stations full screen in landscape. Set it before launching the player |
@@ -112,6 +114,7 @@ data class MediaItem(
     val streamType: StreamType,
     val metadata: MediaMetadata? = null,
     val dai: DAIConfig? = null,           // Google DAI: play the stitched stream instead
+    val adsWizzEnabled: Boolean = true,   // false: never run AdsWizz on this item
 )
 data class MediaMetadata(val title: String, val artistOrShow: String, val artworkUrl: String? = null)
 data class StreamChannels(val isAudio: Boolean, val isVideo: Boolean)
@@ -138,13 +141,25 @@ data class PlayerConfig(
     val daiPlayback: DAIConfig? = null,  // JSON "dai"
     val daiAssetKey: String? = null,
     val daiApiKey: String? = null,
+    val ads: AdSwitches? = null,   // the dashboard's ad switches; null → everything on
 ) {
     val domain: String             // authorisedDomain?.url ?: ""
     val dai: DAIConfig?            // daiPlayback, else daiAssetKey + daiApiKey
+    val adSwitches: AdSwitches     // ads ?: AdSwitches()
 }
 
+// See Advertising → Ad switches. A switch not sent counts as on.
+data class AdSwitches(val ima: Boolean = true, val gpt: Boolean = true, val adswizz: Boolean = true, val dai: Boolean = true)
+
 // See Advertising → Google DAI
-data class DAIConfig(val assetKey: String, val apiKey: String? = null, val fallbackUrl: String? = null)  // fallbackUrl: JSON "outputUrl"
+data class DAIConfig(
+    val assetKey: String,
+    val apiKey: String? = null,
+    val fallbackUrl: String? = null,                      // JSON "outputUrl"
+    val adTagParameters: Map<String, String> = emptyMap(), // sent with the stream request; not in the JSON
+)
+data class AdInfo(val position: Int?, val total: Int?, val advertiser: String?, val title: String?)
+data class DaiCompanion(val content: String, val width: Int, val height: Int)
 
 data class PlayerColors(val primary: String?, val secondary: String?, val highlight: String?, val text: String?)
 data class AuthorisedDomain(val id: String?, val url: String?, val publisherId: String?)
