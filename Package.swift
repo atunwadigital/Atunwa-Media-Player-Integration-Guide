@@ -19,20 +19,20 @@ let package = Package(
         // The prebuilt SDK (a static XCFramework).
         .binaryTarget(
             name: "MediaSDK",
-            url: "https://github.com/atunwadigital/Atunwa-Media-Player-Integration-Guide/releases/download/1.0.11/MediaSDK.xcframework.zip",
-            checksum: "9e7268c48d2fae29945d0a9507a6962ffd82431f9222efd40465d2049c644ee6"
+            url: "https://github.com/atunwadigital/Atunwa-Media-Player-Integration-Guide/releases/download/1.0.12/MediaSDK.xcframework.zip",
+            checksum: "222810d9f592b4f1e2a8a5a4eb074319b95ff0c816ab422cd2f841ae98c05d0f"
         ),
         // The AdsWizz SDK 8.0.1, unmodified. Proprietary software of AdsWizz Inc.,
         // redistributed by Atunwa Digital for use with this SDK; see ios/third-party/ADSWIZZ-NOTICE.md.
         .binaryTarget(
             name: "AdswizzSDK",
-            url: "https://github.com/atunwadigital/Atunwa-Media-Player-Integration-Guide/releases/download/1.0.11/AdswizzSDK.xcframework.zip",
-            checksum: "34fb3d09e59d6f630e4db09ee2d873bbddd662f44fe8308fa75d7fb027abe830"
+            url: "https://github.com/atunwadigital/Atunwa-Media-Player-Integration-Guide/releases/download/1.0.12/AdswizzSDK.xcframework.zip",
+            checksum: "d9870e554093f1405cadc803411a429e08ee5da9c0bdb53b98633197ab895361"
         ),
         .binaryTarget(
             name: "AdswizzSDKCore",
-            url: "https://github.com/atunwadigital/Atunwa-Media-Player-Integration-Guide/releases/download/1.0.11/AdswizzSDKCore.xcframework.zip",
-            checksum: "adae475154ac2ed5fe43169421a9af828415859131eb3c030e752e03c771462f"
+            url: "https://github.com/atunwadigital/Atunwa-Media-Player-Integration-Guide/releases/download/1.0.12/AdswizzSDKCore.xcframework.zip",
+            checksum: "c4d13a4890d6075b967c01244ed99b494ee41b2f55a788aac9c241d8d5bbae58"
         ),
         // A binary target can't declare dependencies of its own, so this empty target brings in
         // the frameworks the SDK links against.
